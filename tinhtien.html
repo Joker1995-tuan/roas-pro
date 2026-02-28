@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>ROAS Pro - Shopee Seller</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        :root {
+            --shopee-orange: #ee4d2d;
+            --shopee-bg: #f5f5f5;
+            --white: #ffffff;
+            --text: #222;
+            --gray: #666;
+            --success: #26a541;
+            --error: #ff4d4f;
+            --warning: #faad14;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--shopee-bg);
+            margin: 0;
+            padding: 0;
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 480px;
+            background: var(--shopee-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--shopee-orange);
+            color: white;
+            padding: 40px 20px 20px;
+            text-align: center;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: 0 4px 12px rgba(238, 77, 45, 0.2);
+        }
+
+        h1 { margin: 0; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        .card {
+            background: var(--white);
+            margin: -20px 15px 15px;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--gray);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            text-transform: uppercase;
+        }
+
+        .section-title::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #eee;
+            margin-left: 10px;
+        }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .input-group { margin-bottom: 15px; }
+
+        label { display: block; font-size: 0.75rem; margin-bottom: 6px; font-weight: 600; color: var(--gray); }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: #fafafa;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--shopee-orange);
+            background: var(--white);
+            box-shadow: 0 0 0 3px rgba(238, 77, 45, 0.1);
+        }
+
+        /* Results Area */
+        .result-highlight {
+            background: linear-gradient(135deg, #ee4d2d 0%, #ff7337 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .roas-value { font-size: 3.5rem; font-weight: 800; margin: 5px 0; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .stat-label { font-size: 0.7rem; opacity: 0.9; }
+        .stat-val { font-size: 0.9rem; font-weight: bold; }
+
+        .status-pill {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .suggestion-box {
+            padding: 15px;
+            background: #fff9f8;
+            border-left: 4px solid var(--shopee-orange);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .btn-main {
+            background: var(--shopee-orange);
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 10px;
+            box-shadow: 0 4px 10px rgba(238, 77, 45, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--gray);
+            border: none;
+            padding: 10px;
+            width: 100%;
+            font-size: 0.85rem;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <header>
+        <h1>ROAS Pro Shopee</h1>
+    </header>
+
+    <div class="card">
+        <div class="section-title">Giá & Chi phí</div>
+        <div class="grid">
+            <div class="input-group">
+                <label>Giá bán (VND)</label>
+                <input type="number" id="giaBan" placeholder="0" oninput="run()">
+            </div>
+            <div class="input-group">
+                <label>Giá vốn (VND)</label>
+                <input type="number" id="giaVon" placeholder="0" oninput="run()">
+            </div>
+        </div>
+
+        <div class="section-title">Phí sàn chi tiết</div>
+        <div class="grid">
+            <div class="input-group">
+                <label>Cố định (%)</label>
+                <input type="number" id="pCD" value="4" oninput="run()">
+            </div>
+            <div class="input-group">
+                <label>Thanh toán (%)</label>
+                <input type="number" id="pTT" value="5" oninput="run()">
+            </div>
+        </div>
+        <div class="grid">
+            <div class="input-group">
+                <label>Dịch vụ (Extra) %</label>
+                <input type="number" id="pDV" value="7" oninput="run()">
+            </div>
+            <div class="input-group">
+                <label>Đóng gói (VND)</label>
+                <input type="number" id="dongGoi" value="3000" oninput="run()">
+            </div>
+        </div>
+
+        <div class="section-title">Hiệu quả thực tế</div>
+        <div class="input-group">
+            <label>ROAS thực tế trên App Shopee</label>
+            <input type="number" id="roasThucTe" step="0.1" placeholder="Nhập ROAS để xem lãi/lỗ" oninput="run()">
+        </div>
+    </div>
+
+    <div id="results" class="card" style="display: none;">
+        <div class="result-highlight">
+            <div class="stat-label">ROAS HÒA VỐN</div>
+            <div class="roas-value" id="resRoasHV">0.0</div>
+            <div id="resPill" class="status-pill">Đang tính...</div>
+            
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">Lợi nhuận gộp</div>
+                    <div class="stat-val" id="resLNG">0đ</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">CPA tối đa</div>
+                    <div class="stat-val" id="resCPA">0đ</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="suggestion-box" id="resGoiY"></div>
+        
+        <div class="stats-grid" style="margin-top: 15px; color: var(--gray);">
+            <div class="stat-item" style="background: #f0f0f0;">
+                <div class="stat-label" style="color:#666">Điểm Scale (Lãi tốt)</div>
+                <div class="stat-val" id="resScale" style="color:var(--shopee-orange)">0.0</div>
+            </div>
+            <div class="stat-item" style="background: #f0f0f0;">
+                <div class="stat-label" style="color:#666">Lợi nhuận cuối</div>
+                <div class="stat-val" id="resFinal" style="color:var(--success)">0đ</div>
+            </div>
+        </div>
+        
+        <button class="btn-main" onclick="window.print()">Xuất báo cáo</button>
+    </div>
+
+    <button class="btn-secondary" onclick="location.reload()">Làm mới ứng dụng</button>
+</div>
+
+<script>
+    function format(n) { return new Intl.NumberFormat('vi-VN').format(Math.round(n)) + 'đ'; }
+
+    function run() {
+        const giaBan = parseFloat(document.getElementById('giaBan').value) || 0;
+        const giaVon = parseFloat(document.getElementById('giaVon').value) || 0;
+        const pTT = parseFloat(document.getElementById('pTT').value) || 0;
+        const pCD = parseFloat(document.getElementById('pCD').value) || 0;
+        const pDV = parseFloat(document.getElementById('pDV').value) || 0;
+        const dg = parseFloat(document.getElementById('dongGoi').value) || 0;
+        const roasT = parseFloat(document.getElementById('roasThucTe').value) || 0;
+
+        if (giaBan <= 1000) return;
+        document.getElementById('results').style.display = 'block';
+
+        const phiSanVND = ((pTT + pCD + pDV) / 100) * giaBan;
+        const loiNhuanGop = giaBan - giaVon - phiSanVND - dg;
+        const bienLoiNhuan = loiNhuanGop / giaBan;
+        const roasHV = bienLoiNhuan > 0 ? (1 / bienLoiNhuan) : 0;
+        const diemScale = roasHV * 1.35;
+
+        document.getElementById('resRoasHV').innerText = roasHV.toFixed(1);
+        document.getElementById('resLNG').innerText = format(loiNhuanGop);
+        document.getElementById('resCPA').innerText = format(loiNhuanGop);
+        document.getElementById('resScale').innerText = diemScale.toFixed(1);
+
+        const pill = document.getElementById('resPill');
+        const goiy = document.getElementById('resGoiY');
+        const final = document.getElementById('resFinal');
+
+        if (roasT > 0) {
+            const loiNhuanCuoi = loiNhuanGop - (giaBan / roasT);
+            final.innerText = format(loiNhuanCuoi);
+            
+            if (roasT < roasHV) {
+                pill.innerText = "ĐANG LỖ ❌";
+                pill.style.background = "#fff"; pill.style.color = "var(--error)";
+                goiy.innerHTML = "<b>Chiến thuật:</b> ROAS thấp hơn điểm hòa vốn. Tắt từ khóa kém hiệu quả và kiểm tra lại tỷ lệ Click (CTR).";
+            } else if (roasT < diemScale) {
+                pill.innerText = "LÃI NHẸ ⚖️";
+                pill.style.background = "#fff"; pill.style.color = "var(--warning)";
+                goiy.innerHTML = "<b>Chiến thuật:</b> Đã có lãi nhưng rủi ro cao. Tập trung tối ưu giá thầu để đưa ROAS về vùng xanh.";
+            } else {
+                pill.innerText = "LÃI AN TOÀN ✅";
+                pill.style.background = "#fff"; pill.style.color = "var(--success)";
+                goiy.innerHTML = "<b>Chiến thuật:</b> Chỉ số quá đẹp! Tăng 15-20% ngân sách mỗi ngày để chiếm lĩnh vị trí hiển thị.";
+            }
+        } else {
+            pill.innerText = "CHỜ DỮ LIỆU ROAS";
+            pill.style.background = "rgba(255,255,255,0.2)"; pill.style.color = "white";
+            goiy.innerHTML = "Hãy nhập ROAS từ trình quản lý quảng cáo Shopee để nhận gợi ý chiến thuật.";
+        }
+    }
+</script>
+
+</body>
+</html>
